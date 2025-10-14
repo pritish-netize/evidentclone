@@ -34,7 +34,7 @@ EvidenceChat helps users get evidence-based answers to scientific and medical qu
 ## Implementation Details
 
 ### Backend (FastAPI)
-- **Paper Search**: Uses SERP API with Google Scholar engine to fetch top 5 relevant papers
+- **Paper Search**: Uses SERP API with Google Scholar engine to fetch up to 15 relevant papers
 - **AI Streaming**: Integrates Groq API (llama-3.1-8b-instant) with Server-Sent Events (SSE)
 - **Endpoints**: 
   - `POST /api/search` - Main endpoint that searches papers and streams AI response
@@ -44,10 +44,12 @@ EvidenceChat helps users get evidence-based answers to scientific and medical qu
 ### Frontend (React + TailwindCSS)
 - **Split-view Layout**: Answer on left (2/3 width), references on right (1/3 width)
 - **Real-time Streaming**: Displays AI response with typewriter effect as it streams
-- **Citation System**: 
-  - Uses superscript numbers (¹, ², ³) for inline citations
+- **Dynamic Citation System**: 
+  - Supports unlimited citations with superscript numbers (¹, ², ³, ... ¹⁰, ¹¹, etc.)
+  - Multi-digit citations use superscript format (e.g., ¹⁰ for paper 10)
   - Citations are clickable and scroll to corresponding reference
   - References dynamically highlight when cited in the text
+  - Shows total paper count in reference panel header
 - **Features**:
   - Regenerate button to re-run the same query
   - Export to Markdown (.md file download)
@@ -68,3 +70,4 @@ EvidenceChat helps users get evidence-based answers to scientific and medical qu
 ## Recent Changes
 - 2025-10-14: Initial project setup
 - 2025-10-14: Complete implementation with streaming, citations, and export functionality
+- 2025-10-14: Updated to support dynamic references - now fetches up to 15 papers and AI uses as many citations as needed based on content (supports multi-digit superscript citations)
