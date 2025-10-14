@@ -37,7 +37,7 @@ def search_papers(query: str):
             "engine": "google_scholar",
             "q": query,
             "api_key": serp_api_key,
-            "num": 5
+            "num": 15
         }
         
         response = requests.get(url, params=params, timeout=30)
@@ -45,7 +45,7 @@ def search_papers(query: str):
         data = response.json()
         
         papers = []
-        for idx, result in enumerate(data.get("organic_results", [])[:5], 1):
+        for idx, result in enumerate(data.get("organic_results", [])[:15], 1):
             paper = {
                 "id": idx,
                 "title": result.get("title", ""),
@@ -76,12 +76,15 @@ def stream_groq_response(query: str, papers: list):
     ])
     
     system_prompt = """You are a scientific evidence summarizer. Use the provided abstracts to write an answer in Markdown format.
-- Summarize the evidence concisely (max 250 words)
-- Include numbered inline references like ¹, ², ³ etc. at relevant sentences
+- Summarize the evidence concisely (max 300 words)
+- Include numbered inline references like ¹, ², ³, ⁴, ⁵, etc. at relevant sentences
+- Use as many citations as needed based on the evidence - you have access to up to 15 papers
+- For multi-digit citations, use superscript format (e.g., ¹⁰ for paper 10, ¹² for paper 12)
 - At the end, create a "References" section listing the corresponding papers with:
   [number]. Title — Authors, Journal, Year — [Link]
 - Use only the provided abstracts for your answer.
-- Keep it factual, objective, and citation-linked."""
+- Keep it factual, objective, and citation-linked.
+- Cite multiple sources when evidence converges, and cite diverse sources when there are different perspectives."""
     
     user_message = f"Question: {query}\n\nAvailable Papers:\n{papers_context}\n\nPlease provide an evidence-based answer with inline citations."
     

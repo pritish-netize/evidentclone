@@ -1,5 +1,27 @@
 import { useState, useEffect, useRef } from 'react'
 
+// Helper function to convert number to superscript
+const numberToSuperscript = (num) => {
+  const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+  return String(num)
+    .split('')
+    .map(digit => superscripts[parseInt(digit)])
+    .join('')
+}
+
+// Helper function to extract citation numbers from text
+const extractCitationNumber = (superscriptChar) => {
+  const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+  let numStr = ''
+  for (let char of superscriptChar) {
+    const idx = superscripts.indexOf(char)
+    if (idx !== -1) {
+      numStr += idx
+    }
+  }
+  return numStr ? parseInt(numStr) : null
+}
+
 function App() {
   const [query, setQuery] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -64,12 +86,12 @@ function App() {
               } else if (parsed.type === 'content') {
                 setAnswer(prev => prev + parsed.content)
                 
-                // Track citations
-                const citations = parsed.content.match(/[¹²³⁴⁵⁶⁷⁸⁹]/g)
+                // Track citations - match any superscript numbers
+                const citations = parsed.content.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g)
                 if (citations) {
                   citations.forEach(c => {
-                    const num = '¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c) + 1
-                    if (num > 0) citedPapers.current.add(num)
+                    const num = extractCitationNumber(c)
+                    if (num) citedPapers.current.add(num)
                   })
                 }
               } else if (parsed.type === 'error') {
@@ -126,20 +148,22 @@ function App() {
   }
 
   const renderAnswerWithLinks = (text) => {
-    const parts = text.split(/([¹²³⁴⁵⁶⁷⁸⁹])/g)
+    // Match superscript numbers (can be multi-digit like ¹⁰ for 10)
+    const parts = text.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)
     return parts.map((part, idx) => {
-      const citationIndex = '¹²³⁴⁵⁶⁷⁸⁹'.indexOf(part)
-      if (citationIndex !== -1) {
-        const refNum = citationIndex + 1
-        return (
-          <sup
-            key={idx}
-            onClick={() => scrollToReference(refNum)}
-            className="cursor-pointer text-primary-600 hover:text-primary-800 font-semibold mx-0.5"
-          >
-            {part}
-          </sup>
-        )
+      if (/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(part)) {
+        const refNum = extractCitationNumber(part)
+        if (refNum) {
+          return (
+            <sup
+              key={idx}
+              onClick={() => scrollToReference(refNum)}
+              className="cursor-pointer text-primary-600 hover:text-primary-800 font-semibold mx-0.5"
+            >
+              {part}
+            </sup>
+          )
+        }
       }
       return <span key={idx}>{part}</span>
     })
@@ -221,10 +245,12 @@ function App() {
             {/* References Section */}
             <div className="lg:col-span-1">
               <div className="bg-white rounded-lg shadow-md p-6 sticky top-6">
-                <h2 className="text-xl font-semibold text-gray-800 mb-4">References</h2>
+                <h2 className="text-xl font-semibold text-gray-800 mb-4">
+                  References ({papers.length} papers)
+                </h2>
                 <div className="space-y-4 max-h-[600px] overflow-y-auto">
                   {papers.map((paper) => {
-                    const superscript = '¹²³⁴⁵⁶⁷⁸⁹'[paper.id - 1]
+                    const superscript = numberToSuperscript(paper.id)
                     const isCited = citedPapers.current.has(paper.id)
                     
                     return (
