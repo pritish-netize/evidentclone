@@ -27,7 +27,7 @@ function App() {
     try {
       const apiUrl = window.location.hostname === 'localhost' 
         ? 'http://localhost:8000'
-        : `https://${window.location.hostname.replace(/:\d+$/, '')}`;
+        : `https://${window.location.hostname.split(':')[0]}:8000`;
 
       const response = await fetch(`${apiUrl}/api/search`, {
         method: 'POST',
