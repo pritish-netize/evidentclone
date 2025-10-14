@@ -1,0 +1,62 @@
+Build a full-stack web app called "EvidenceChat" — an AI-powered scientific assistant like EvidenceHunt.com.
+
+🧠 Functionality
+1. The user types a scientific or medical question in an input box (e.g., “Does mindfulness reduce burnout?”).
+2. The app searches PubMed / Semantic Scholar via SERP API (or PubMed E-utilities API) to get top 5 relevant papers.
+   Each paper should include:
+     - title
+     - authors
+     - year
+     - journal (if available)
+     - abstract
+     - link (PubMed or DOI)
+3. These papers are then sent to the Groq API (model: llama-3.1-8b-instant) with this system prompt:
+   """
+   You are a scientific evidence summarizer. Use the provided abstracts to write an answer in Markdown format.
+   - Summarize the evidence concisely (max 250 words)
+   - Include numbered inline references like ¹, ², ³ etc. at relevant sentences
+   - At the end, create a “References” section listing the corresponding papers with:
+     [number]. Title — Authors, Journal, Year — [Link]
+   - Use only the provided abstracts for your answer.
+   - Keep it factual, objective, and citation-linked.
+   """
+
+4. The model should **stream the output in real time** while typing (use streaming response with event source).
+5. The output section should have:
+   - “Key Findings” header with bulleted summary
+   - “References” section on the right side that lists the papers as they are cited
+   - Each citation number clickable → scrolls to corresponding reference
+6. If the user clicks “Regenerate,” the model should re-run with the same query and sources.
+7. Add “Export” button → exports full markdown answer with references to a downloadable `.md` file.
+
+🧩 Technical requirements
+- Frontend: React + TailwindCSS
+- Backend: Python (FastAPI)
+- Use `requests` to call SERP API and Groq API.
+- Use SSE (Server Sent Events) or websocket to stream Groq output token-by-token.
+- Environment variables:
+  - GROQ_API_KEY
+  - SERP_API_KEY
+- Directory structure:
+  /frontend (React)
+  /backend (FastAPI)
+- Frontend should show a clean interface similar to EvidenceHunt:
+  - Left side: Chat output (streaming answer)
+  - Right side: References (scrollable list)
+  - Top: input box and "Search Evidence" button
+
+🎨 Design goals
+- Minimal, professional UI with white/blue color theme
+- Smooth typewriter effect while LLM response streams
+- References dynamically appear as soon as their number appears in the text
+
+Example Output (Markdown):
+"""
+### Key Findings
+Mindfulness is consistently associated with a **negative correlation to burnout** among healthcare workers¹². Systematic reviews show that structured mindfulness programs significantly reduce emotional exhaustion³⁴.
+
+### References
+1. Gan R et al. *Psychology, Health & Medicine*, 2023 — [Link](https://pubmed.ncbi.nlm.nih.gov/...)
+2. Zhao J et al. *Nursing & Health Sciences*, 2018 — [Link](https://pubmed.ncbi.nlm.nih.gov/...)
+3. Avci O et al. *JCO Oncology Practice*, 2021 — [Link](https://pubmed.ncbi.nlm.nih.gov/...)
+"""
